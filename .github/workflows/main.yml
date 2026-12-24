@@ -1,1 +1,24 @@
 
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cai cong cu
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y aapt zipalign apksigner android-sdk-platform-23 dalvik-exchange zip
+      - name: Build
+        run: |
+          if [ ! -d src ] && [ -f TingTing-github.zip ]; then unzip -oq TingTing-github.zip; fi
+          SRC=$(find . -name AndroidManifest.xml | head -1)
+          cd "$(dirname "$SRC")"
+          for d in assets res src; do [ -d $d ] || { echo "THIEU THU MUC: $d"; exit 1; }; done
+          sh build.sh
+          cp TingTing.apk "$GITHUB_WORKSPACE/app.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TingTing-apk
+          path: app.apk
