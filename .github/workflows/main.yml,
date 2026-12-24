@@ -1,0 +1,19 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y aapt zipalign apksigner android-sdk-platform-23 dalvik-exchange zip
+      - run: |
+          if [ -f TingTing-github.zip ]; then unzip -oq TingTing-github.zip; fi
+          cd "$(dirname "$(find . -name build.sh | head -1)")"
+          sh build.sh
+          cp TingTing.apk "$GITHUB_WORKSPACE/app.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TingTing-apk
+          path: app.apk
